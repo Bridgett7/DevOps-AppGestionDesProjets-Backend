@@ -27,6 +27,9 @@ pipeline {
             }
         }
         stage('SonarQube Analysis') {
+            tools {
+                jdk 'JDK21'
+            }
             steps {
                 withSonarQubeEnv('SonarQube') {
                     sh 'mvn sonar:sonar'
