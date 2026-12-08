@@ -52,6 +52,15 @@ pipeline {
         stage('Deploy Backend') {
             steps {
                 sh '''
+                    echo "Waiting for MySQL to be ready..."
+                    for i in $(seq 1 30); do
+                        if docker exec mysql mysqladmin ping -uroot -proot --silent 2>/dev/null; then
+                            echo "MySQL is ready!"
+                            break
+                        fi
+                        echo "Attempt $i/30 - MySQL not ready yet..."
+                        sleep 2
+                    done
                     docker rm -f backend-app || true
                     docker pull ${DOCKER_IMAGE}:${DOCKER_TAG}
                     docker run -d --name backend-app \
