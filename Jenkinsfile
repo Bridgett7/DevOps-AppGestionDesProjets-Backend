@@ -8,6 +8,7 @@ pipeline {
         DOCKER_IMAGE = 'bridgett175/backend-app'
         DOCKER_TAG = 'latest'
         DOCKERHUB_CREDENTIALS = 'dockerhub-credentials'
+        SONAR_SCANNER = tool 'SonarScanner'
     }
     stages {
         stage('Checkout') {
@@ -15,9 +16,33 @@ pipeline {
                 git branch: 'main', url: 'https://github.com/Bridgett7/DevOps-AppGestionDesProjets-Backend.git'
             }
         }
-        stage('Build & Test Maven') {
+        stage('Build') {
             steps {
-                sh 'mvn clean package -DskipTests'
+                sh 'mvn clean compile'
+            }
+        }
+        stage('Tests') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn sonar:sonar'
+                }
+            }
+        }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 2, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+        stage('Package') {
+            steps {
+                sh 'mvn package -DskipTests'
             }
         }
         stage('Docker Build') {
