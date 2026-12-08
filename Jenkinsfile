@@ -59,7 +59,7 @@ pipeline {
                         -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true \
                         -e SPRING_DATASOURCE_USERNAME=root \
                         -e SPRING_DATASOURCE_PASSWORD=root \
-                        -p 8080:8080 \
+                        -p 8089:8080 \
                         ${DOCKER_IMAGE}:${DOCKER_TAG}
                 '''
             }
