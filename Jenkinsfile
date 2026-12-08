@@ -23,7 +23,7 @@ pipeline {
         }
         stage('Tests') {
             steps {
-                sh 'mvn test'
+                sh 'mvn test jacoco:report'
             }
         }
         stage('SonarQube Analysis') {
@@ -38,9 +38,19 @@ pipeline {
         }
         stage('Quality Gate') {
             steps {
-                timeout(time: 2, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
+                sh '''
+                    echo "Checking Quality Gate status..."
+                    sleep 15
+                    RESULT=$(curl -s -u sqp_a34a43fda1e95f4233316caf2e63be24e3ca3687: "http://192.168.33.10:9000/api/qualitygates/project_status?projectKey=backend")
+                    echo "$RESULT"
+                    STATUS=$(echo "$RESULT" | grep -o '"status":"[^"]*"' | head -1 | cut -d'"' -f4)
+                    echo "Quality Gate Status: $STATUS"
+                    if [ "$STATUS" != "OK" ]; then
+                        echo "Quality Gate FAILED!"
+                        exit 1
+                    fi
+                    echo "Quality Gate PASSED!"
+                '''
             }
         }
         stage('Package') {
