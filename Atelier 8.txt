@@ -1,3 +1,4 @@
+test
 Atelier 8 guidé Kubernetes : déployer une application Spring Boot, Angular et MySQL avec des manifestes
 Durée : 2 h 30 à 3 h (rendu inclus)  |  Niveau : Débutant à intermédiaire  |  Format : pas à pas, à suivre dans l'ordre
 
