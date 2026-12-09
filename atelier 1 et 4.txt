@@ -1,0 +1,137 @@
+Homework – Création d’un Pipeline Jenkins avec Maven
+
+
+Objectif
+À partir du code source du projet gitt partagé (partie Backend ), mettre en place un premier pipeline Jenkins permettant de récupérer le projet depuis un dépôt Git et de le compiler avec Maven.
+
+
+
+Consignes
+
+
+Étape 1 – Créer le Pipeline dans Jenkins
+
+Déposer le projet  Spring Boot fourni sur un dépôt GitHub ou GitLab.
+Créer un Pipeline Jenkins.
+Commencer par configurer le pipeline directement dans Jenkins en utilisant l’option Pipeline script.
+Le pipeline doit comporter les deux étapes suivantes :
+Checkout : récupérer le projet depuis le dépôt Git ;
+Compile : compiler le projet avec Maven à l’aide de la commande mvn compile.
+Exécuter le pipeline et vérifier que la compilation se termine avec succès.
+
+
+Étape 2 – Créer et utiliser un Jenkinsfile
+
+Créer directement un fichier Jenkinsfile à la racine du projet Spring Boot et l’ajouter au dépôt Git.
+Définir dans le Jenkinsfile la configuration du pipeline réalisée lors de l’étape précédente.
+Effectuer un commit/push du Jenkinsfile vers le dépôt Git.
+Modifier la configuration du Pipeline Jenkins afin d'utiliser le Jenkinsfile depuis le dépôt Git (Pipeline script from SCM).
+Relancer le pipeline et vérifier que le build se termine avec le statut SUCCESS.
+
+
+Livrables
+
+Déposer sur Blackboard :
+
+le lien vers le dépôt Git contenant le projet Spring Boot et le Jenkinsfile ;
+une capture d’écran du premier pipeline configuré directement dans Jenkins ;
+une capture d’écran du pipeline utilisant le Jenkinsfile depuis Git ;
+une capture d’écran de la console Jenkins montrant la réussite de la compilation.
+
+
+Résultat attendu
+
+Le pipeline final doit suivre le processus suivant :
+
+Git → Jenkins → Checkout → Maven Compile → SUCCESS
+
+------------------------------------------------------------------------------------
+ATELIER 4
+Automatisation du processus CD avec Jenkinsfile
+
+
+Objectif
+Compléter le pipeline Jenkins afin d’automatiser le processus de Continuous Delivery/Deployment (CD) d’une application Spring Boot conteneurisée.
+
+
+
+Travail demandé
+À partir du projet réalisé lors de l’atelier Intégration continue avec Jenkins, compléter le fichier Jenkinsfile afin d’automatiser les étapes suivantes :
+
+
+
+1. Création de l’image Docker
+Ajouter une étape permettant de construire l’image Docker de l’application Spring Boot à partir du Dockerfile.
+
+L’image devra être identifiée par le nom :
+
+backend-app:latest
+
+
+2. Publication de l’image Docker
+Ajouter une étape permettant de publier l’image backend-app dans un registre Docker privé.
+
+L’authentification au registre doit être réalisée à l’aide des Credentials Jenkins.
+
+
+
+3. Lancement du conteneur MySQL
+Ajouter une étape permettant de lancer un conteneur MySQL avec la commande Docker appropriée.
+
+Le conteneur devra être identifié par le nom :
+
+mysql
+
+
+4. Déploiement du backend
+Ajouter les étapes permettant de :
+
+arrêter et supprimer l'ancien conteneur backend-app s'il existe ;
+récupérer l'image Docker publiée ;
+lancer un nouveau conteneur à partir de cette image.
+Le conteneur devra être identifié par le nom :
+
+backend-app
+
+
+5. Vérification du déploiement
+Ajouter une étape permettant de vérifier que les conteneurs sont correctement lancés.
+
+Utiliser :
+
+docker ps
+Consulter les logs du backend afin de vérifier son démarrage :
+
+docker logs backend-app
+Pipeline attendu
+Git
+ ↓
+Jenkins
+ ↓
+Build & Test Maven
+ ↓
+Docker Build
+ ↓
+Docker Push
+ ↓
+Déploiement MySQL
+ ↓
+Déploiement backend-app
+ ↓
+Vérification avec logs
+Livrables
+Le dépôt Git doit contenir :
+
+spring-boot-devops/
+├── src/
+├── pom.xml
+├── Dockerfile
+├── Jenkinsfile
+└── README.md
+Un document qui contient:
+
+les différentes étapes du pipeline CD ;
+les commandes Docker utilisées ;
+une capture d’écran du pipeline Jenkins terminé avec le statut SUCCESS ;
+une capture de la commande docker ps montrant les conteneurs mysql et backend-app ;
+une capture des logs confirmant le démarrage du backend.

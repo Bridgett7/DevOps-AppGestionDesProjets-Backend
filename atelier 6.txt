@@ -1,0 +1,71 @@
+Objectifs de l'atelier
+À l'issue de cet atelier, l'étudiant sera capable de :
+• Mettre en place un environnement d'analyse continue de la qualité du code en intégrant SonarQube
+avec Jenkins sur un projet Spring Boot.
+
+Partie 1 - Lancer SonarQube via Docker
+L'image SonarQube a déjà été téléchargée lors de l'installation des outils du module. Vous devez :
+1. Vérifier que l'image SonarQube est disponible localement
+2. Lancer le conteneur SonarQube en exposant le port 9000
+3. Accéder à l'interface SonarQube depuis votre navigateur Windows
+4. Se connecter avec les identifiants par défaut (admin/admin)
+5. Changer le mot de passe (admin/sonar par exemple)
+Si vous arrêtez le conteneur SonarQube, ne relancez pas docker run, utilisez docker start <id-conteneur> pour éviter de
+créer un nouveau conteneur.
+
+Partie 2 - Créer un projet SonarQube
+1. Depuis le dashboard SonarQube, créer un nouveau projet manuellement
+2. Définir un Project Key et un Display Name (ex : votre projet Spring Boot)
+3. Générer un token d'authentification et le conserver précieusement
+4. Sélectionner Maven comme méthode d'analyse
+5. Noter la commande Maven générée par SonarQube
+
+Partie 3 - Configurer SonarQube dans Jenkins
+1. Accéder à Administrer Jenkins → Configurer le système
+2. Dans la section SonarQube servers :
+1. Cocher Enable injection of SonarQube server configuration as build environment variables
+2. Ajouter un serveur SonarQube avec l'URL : http://192.168.33.10:9000
+3. Ajouter le token généré dans la Partie 2 comme credential Jenkins
+3. Accéder à Administrer Jenkins → Tools Dans la section SonarQube Scanner → ajouter une installation
+
+
+
+Partie 4 - Pipeline Jenkins + SonarQube
+1. Créer un nouveau job Pipeline dans Jenkins
+2. Nommer le job : Pipeline-SonarQube
+3. Dans la section Pipeline Script, écrire un Jenkinsfile qui contient les stages suivants :
+1. GIT : récupérer le code source depuis votre dépôt GitHub
+2. Build : compiler le projet avec Maven
+3. Tests : exécuter les tests unitaires
+4. SonarQube : lancer l'analyse avec mvn sonar:sonar
+5. Quality Gate : attendre et vérifier le résultat du Quality Gate
+6. Package : construire le livrable si le Quality Gate est passé
+4. Configurer les propriétés SonarQube dans le pom.xml de votre projet
+5. Lancer le build et observer les logs de chaque stage
+<properties>
+<sonar.host.url>http://192.168.33.10:9000</sonar.host.url>
+<sonar.login>votre-token</sonar.login>
+<sonar.projectKey>votre-project-key</sonar.projectKey>
+</properties>
+
+Partie 5 - Interpréter les résultats
+Après l'exécution du pipeline, accéder au dashboard SonarQube et répondre aux questions suivantes :
+1. Quel est le statut du Quality Gate de votre projet ?
+2. Combien de Bugs ont été détectés ?
+3. Combien de Vulnerabilities ont été détectées ?
+4. Combien de Code Smells ont été détectés ?
+5. Quel est le pourcentage de Coverage ?
+6. Quel est le pourcentage de Duplications ?
+7. Quelle est la dette technique estimée par SonarQube ?
+
+Captures d'écran à fournir
+1. Dashboard SonarQube accessible depuis le navigateur
+2. Projet créé dans SonarQube avec le token généré
+3. Configuration SonarQube dans Jenkins (Administrer Jenkins → Configurer le système)
+4. Pipeline Jenkins avec tous les stages verts dans Blue Ocean
+5. Dashboard SonarQube après analyse (Bugs, Vulnerabilities, Code Smells visibles)
+6. Statut du Quality Gate (Passed ou Failed)
+Bonus :
+• Introduire volontairement un bug dans votre code (ex : NullPointerException), relancer le pipeline et observer
+comment SonarQube le détecte
+• Modifier les seuils du Quality Gate pour qu'il échoue, observer l'impact sur le pipeline
